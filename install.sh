@@ -16,6 +16,15 @@ mkdir -p "$HOME/Applications" "$HOME/Library/LaunchAgents"
 rm -rf "$DEST"
 ditto "$SRC" "$DEST"
 
+# Xcode registers the build output too; drop it so macOS only knows the installed widget.
+LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+WIDGET="Contents/PlugIns/ClaudeUsageWidget.appex"
+pluginkit -r "$SRC/$WIDGET" || true
+"$LSREGISTER" -u "$SRC" || true
+"$LSREGISTER" -f "$DEST"
+pluginkit -a "$DEST/$WIDGET"
+pkill -x ClaudeUsageWidget || true   # macOS restarts it from the installed copy
+
 cat > "$AGENT" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
